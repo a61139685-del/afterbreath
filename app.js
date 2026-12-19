@@ -195,9 +195,9 @@ function drift(t){
   const w=dust.width,h=dust.height;
   dc.clearRect(0,0,w,h);
   for(const [a,b,c,d] of ash){
-   let x=w*(.22+.90*a)+sin(t*.00022+b*7)*14,y=h*((b+2-t*.000016*(.14+d))%1+1)%h;
+   let x=w*(.22+.90*a)+Math.sin(t*.00022+b*7)*14,y=h*((b+2-t*.000016*(.14+d))%1+1)%h;
    const radius=.27+1.07*c**4;
-   dc.fillStyle='rgba(229,217,213,'+(.12+.51*c*c)*(.76+.24*sin(d*10+t*.001))+')';
+   dc.fillStyle='rgba(229,217,213,'+(.12+.51*c*c)*(.76+.24*Math.sin(d*10+t*.001))+')';
    dc.beginPath();dc.arc(x,y,radius,0,Math.PI*2);dc.fill();
   }
  }
