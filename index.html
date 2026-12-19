@@ -1,106 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060608">
+<meta name="theme-color" content="#000000">
 <title>◌</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=5">
-<script src="ink.js?v=3" defer></script>
-<script src="mist.js?v=3" defer></script>
-<script src="app.js?v=3" defer></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script defer src="ink.js?v=3"></script>
+<script defer src="mist.js?v=6"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body data-mode="home">
-<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
-<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
-<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
-<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-<symbol id="cam" viewBox="0 0 24 24"><path d="M3.8 6.8H7L8.8 4h6.4L17 6.8h3.2q1.8 0 1.8 1.8v9.6q0 1.8-1.8 1.8H3.8Q2 20 2 18.2V8.6q0-1.8 1.8-1.8Z"/><circle cx="12" cy="13" r="4.2"/></symbol>
-<symbol id="denied" viewBox="0 0 24 24"><path d="M3.8 6.8Q2 6.8 2 8.6v9.6Q2 20 4 20h14m4-2V8.6q0-1.8-1.8-1.8H17L15 4H9m0 6a4.2 4.2 0 0 0 6 6M2 2l20 20"/></symbol>
-<symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M3.5 4v6.5H10"/></symbol>
-<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-13h-6Z"/></symbol>
-<symbol id="soft" viewBox="0 0 24 24"><path d="M12 5l2-3-1 7h6l-2 3m-2 4-5 6 1-8H5l3-5M2 2l20 20"/></symbol>
-<symbol id="switchCam" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-3L4 10m0-6v6h6M4 14a8 8 0 0 0 14 3l2-3m0 6v-6h-6"/></symbol>
-<symbol id="drop" viewBox="0 0 24 24"><path d="M12 8l-8 8v3l-1 2 2-1h3l8-8M10 6l8 8m-5-5 6-6a2.1 2.1 0 0 1 3 3l-6 6"/></symbol>
-<symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
-<symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
-<symbol id="outside" viewBox="0 0 24 24"><path d="M20 10V4h-6m6 0-8 8M9 5H4v15h15v-5"/></symbol>
-<symbol id="palette" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></symbol>
-</svg>
-<div class="atmosphere" aria-hidden="true"><div class="portrait"></div><canvas id="dust"></canvas></div>
-<header>
- <button id="brand" aria-label="Home"><img src="mark.svg" alt=""></button>
- <nav><button role="switch" aria-label="Reduce flashes" aria-checked="true" id="gentle"><svg><use href="#soft"/></svg></button>
- <button id="full" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button></nav>
-</header>
-<main id="home">
- <div class="console">
-  <button class="art" id="card" aria-label="Write with one color on a white card. Start camera.">
-   <svg viewBox="0 0 420 264" class="sketch" aria-hidden="true">
-    <defs>
-     <linearGradient id="stock" x2="0.83" y2="1"><stop stop-color="#fffcf5"/><stop offset=".43" stop-color="#e3dfd7"/><stop offset="1" stop-color="#aaa69f"/></linearGradient>
-     <linearGradient id="metal"><stop stop-color="#0c0c10"/><stop offset=".12" stop-color="#39383c"/><stop offset=".34" stop-color="#6f6e71"/><stop offset=".48" stop-color="#323235"/><stop offset=".8" stop-color="#0a090c"/><stop offset="1" stop-color="#2d2c31"/></linearGradient>
-     <linearGradient id="silver"><stop stop-color="#727176"/><stop offset=".19" stop-color="#eee9e3"/><stop offset=".43" stop-color="#aaa6a2"/><stop offset=".78" stop-color="#3e3e3d"/><stop offset="1" stop-color="#c6c1bb"/></linearGradient>
-     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".87" numOctaves="3" stitchTiles="stitch"/></filter>
-     <filter id="smudge" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
-    </defs>
-    <g class="bracket" fill="none" stroke-width="1.4" stroke-linecap="round" stroke="#d7d4d7">
-     <path d="M16 54V27q0-6 6-6h27m322 0h27q6 0 6 6v27M16 210v27q0 6 6 6h27m322 0h27q6 0 6-6v-27"/>
-     <path d="M16 126v12m388-12v12M204 21h12m-12 222h12" stroke="#ffffff55"/>
-    </g>
-    <g transform="rotate(-8 205 133)">
-     <rect x="78" y="64" width="251" height="146" rx="4" fill="#585756"/>
-     <rect x="78" y="62" width="251" height="146" rx="4" fill="url(#stock)" stroke="#eee8df" stroke-width="1"/>
-     <rect x="99" y="75" width="209" height="121" rx="4" filter="url(#grain)" opacity=".23" style="mix-blend-mode:multiply"/>
-     <g fill="none" stroke="var(--pigment)" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:multiply">
-      <path class="stroke" pathLength="1" stroke-width="4.3" d="M117 144C145 121 238 96 215 111S109 165 120 153 207 94 192 109 138 169 157 157 270 70 248 101 153 178 171 162 253 111 267 111 166 161 199 151 286 110 278 119 218 164 214 160 252 135 259 135"/>
-      <path class="scratch" pathLength="1" stroke-width="2.3" d="M140 122Q237 100 219 108T126 165Q203 129 245 117T171 157Q220 126 254 103"/>
-     </g>
-    </g>
-    <g class="stylus">
-     <path d="M259 135l81-57" stroke="#252127" stroke-width="12" opacity=".36" filter="url(#smudge)"/>
-     <g transform="translate(259 130) rotate(49)">
-      <rect x="-10.5" y="-174" width="21" height="148" rx="4" fill="url(#metal)" stroke="#69676b" stroke-width=".7"/>
-      <rect x="-10.5" y="-174" width="21" height="23" rx="4" fill="var(--pigment)"/>
-      <rect x="-10.5" y="-174" width="21" height="23" rx="4" fill="url(#metal)" opacity=".4" style="mix-blend-mode:overlay"/>
-      <path d="M-10-153h20v4h-20zM-10-34h20v8h-20Z" fill="url(#silver)"/>
-      <path d="M-10-26H10L4-9h-8Z" fill="url(#metal)" stroke="#525154" stroke-width=".6"/>
-      <path d="M-3.5-9h7L2-1Q0 3-2 0Z" fill="var(--pigment)"/>
-      <path d="M-7-171v17" stroke="#fff9" stroke-width="1.6"/>
-     </g>
-    </g>
-   </svg>
-  </button>
-  <div id="swatches" class="tones" aria-label="Preview a color"></div>
-  <button class="trigger" id="start" aria-label="Start camera"><svg><use href="#cam"/></svg></button>
- </div>
+<main>
+  <div id="theatre" aria-hidden="true">
+    <div class="flow">
+      <video id="smoke" muted autoplay loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="spectre.webp?v=6" src="flow.mp4"></video>
+      <canvas id="lens"></canvas>
+    </div>
+  </div>
+  <section id="console">
+    <div id="reader" aria-hidden="true">
+      <canvas id="view" width="400" height="240"></canvas>
+      <div class="corners"></div>
+      <div class="line"></div>
+    </div>
+    <button id="start" type="button" aria-label="開啟相機辨識">
+      <svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle id="progress" cx="60" cy="60" r="58" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+      <span class="disc">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <g class="camera-icon">
+            <path d="M5.4 9h4l2.4-3.3h8.4L22.6 9h4a2.6 2.6 0 0 1 2.6 2.6v12.1a2.6 2.6 0 0 1-2.6 2.6H5.4a2.6 2.6 0 0 1-2.6-2.6V11.6A2.6 2.6 0 0 1 5.4 9Z"/>
+            <circle cx="16" cy="17.3" r="5.8"/>
+          </g>
+          <path class="cross" d="M8 8 24 24M8 24 24 8"/>
+          <path class="slash" d="M3 3 29 29"/>
+          <g class="check"><path d="m6 16 7 7L26 9"/></g>
+        </svg>
+      </span>
+    </button>
+  </section>
 </main>
-<section id="reader" hidden>
- <div class="finder">
-  <canvas id="view" width="400" height="240"></canvas>
-  <i></i><i></i><i></i><i></i>
-  <div id="idle"><svg><use href="#cam"/></svg></div>
-  <div class="track"><div id="progress"></div></div>
- </div>
- <div id="note" aria-live="polite"><svg><use href="#cam"/></svg></div>
- <div id="reference" class="tones" hidden></div>
- <div class="controls">
-  <button id="backHome" aria-label="Back"><svg><use href="#left"/></svg></button>
-  <button id="switch" aria-label="Switch camera" hidden><svg><use href="#switchCam"/></svg></button>
-  <button id="tune" aria-label="Calibrate pen color" aria-pressed="false"><svg><use href="#drop"/></svg></button>
-  <button id="manual" aria-label="Choose color"><svg><use href="#palette"/></svg></button>
- </div>
-</section>
-<video id="camera" muted playsinline autoplay aria-hidden="true"></video>
-<section hidden id="stage" aria-label="Smoke">
- <canvas id="film"></canvas>
- <button id="end" aria-label="End"><svg><use href="#cross"/></svg></button>
-</section>
-<dialog id="modal" aria-label="Choose color">
- <button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button>
- <div id="error" hidden><svg><use href="#denied"/></svg><button id="again" aria-label="Retry camera"><svg><use href="#again"/></svg></button></div>
- <div id="picker" class="tones"></div>
-</dialog>
+<video id="camera" muted playsinline disablepictureinpicture aria-hidden="true"></video>
 </body>
 </html>
