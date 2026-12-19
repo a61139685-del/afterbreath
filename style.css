@@ -19,7 +19,7 @@ nav{gap:11px;color:#e1dfe2}
 nav button:hover,.controls button:hover,#close:hover{background:#fff1}
 main,#reader{min-height:100vh;min-height:100svh;display:flex;align-items:center}
 .console{margin-left:27vw;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;justify-content:center;padding:65px 0 35px}
-.art{display:block;width:clamp(315px,min(34vw,64vh),585px);height:auto;border-radius:13px}
+.art{display:block;width:clamp(286px,min(34vw,64vh),585px);height:auto;border-radius:13px}
 .sketch{display:block;width:100%;overflow:visible}
 .art:hover{transform:scale(1.02)}
 .stroke,.scratch{stroke-dasharray:1;animation:draw 8s ease-in-out infinite}
@@ -33,11 +33,11 @@ main,#reader{min-height:100vh;min-height:100svh;display:flex;align-items:center}
 .swatch:before{content:"";position:absolute;border:1px solid var(--tone);width:76%;aspect-ratio:1;border-radius:50%;opacity:0}
 .swatch:hover:before,.swatch:focus-visible:before,.swatch.chosen:before{opacity:.7}
 .swatch:hover i{transform:scale(1.1)}
-.trigger{position:relative;width:clamp(67px,8.7vh,93px);height:auto;aspect-ratio:1;background:linear-gradient(155deg,#fffcf9,#d8d4d1);color:#121214;box-shadow:0 0 34px #e9dfff15}
+.trigger{position:relative;width:clamp(67px,8.7vh,93px);height:clamp(67px,8.7vh,93px);aspect-ratio:1;background:linear-gradient(155deg,#fffcf9,#d8d4d1);color:#121214;box-shadow:0 0 34px #e9dfff15}
 .trigger:before{content:"";position:absolute;inset:-8px;border:1px solid #f6f1fa69;border-radius:50%;animation:breathe 3.5s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.075);opacity:.46}}
 .trigger:hover{color:black;background:white;transform:scale(1.07)}
-.trigger svg:not(.sketch){width:43%;height:43%;stroke-width:1.55}
+.trigger svg:not(.sketch){width:41%;height:41%;min-height:0;min-width:0;stroke-width:1.55}
 dialog{background:#121216;color:#eeeae7;padding:56px 28px 38px;border:1px solid #ffffff23;width:min(508px,94vw);max-height:90svh;border-radius:18px}
 dialog::backdrop{background:#000a;backdrop-filter:blur(12px)}
 #close,#end{position:absolute;right:10px;top:8px;width:42px;height:42px}
@@ -85,7 +85,7 @@ body[data-mode=play] :is(header,.atmosphere){display:none}
 @media(max-height:540px) and (orientation:landscape){
  header{height:54px}.portrait{width:54vw;left:75%}
  #brand img{width:28px}.console{padding:38px 0 20px}
- .art{width:min(39vw,61vh)}#swatches{margin:5px 0 13px}.trigger{width:48px}
+ .art{width:min(39vw,61vh)}#swatches{margin:5px 0 13px}.trigger{width:48px;height:48px}
  .finder{width:76vh}#reader{padding:50px 0 8px}#note{height:28px;margin:6px 0}.tones{--sz:34px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
