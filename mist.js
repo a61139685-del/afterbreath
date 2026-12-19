@@ -161,6 +161,75 @@ function programFor(canvas){
  }
 }
 const smooth=x=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)};
+// Raster path for projectors and browsers without WebGL. Decode once,
+// resample each horizontal line along the same two curved flow paths.
+function rasterFor(canvas){
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)return null;
+ const source=document.createElement('canvas'),other=document.createElement('canvas');
+ const src=source.getContext('2d',{alpha:false}),echo=other.getContext('2d',{alpha:false});
+ const {sin,cos,pow,PI,round,min,max}=Math;
+ return (video,id,t,amount,phase,weave,width,wave,lean,gain)=>{
+  const density=min(1.5,window.devicePixelRatio||1);
+  const height=min(1080,round(canvas.clientHeight*density));
+  const w=min(800,round(canvas.clientWidth*density));
+  if(!height||!w)return false;
+  if(height!==canvas.height||w!==canvas.width){
+   for(const layer of [canvas,source,other]){layer.height=height;layer.width=w}
+   echo.setTransform(-1,0,0,1,w,0);
+  }
+  src.drawImage(video,0,0,w,height);
+  ctx.fillRect(0,0,w,height);
+  const dual=id!==3&&amount>.001;
+  if(dual)echo.fillRect(0,0,w,height);
+  for(let row=0;row<height;row++){
+   const y=(row+.5)/height,h=1-y,q=t-6.8*h+phase;
+   const stem=smooth(h/.69),envelope=sin(PI*y);
+   let size=width,sway=0,rise=0,second=0,split=0,shift=0;
+   if(id===0){
+    const surge=pow(.5+.5*sin(q*1.43),3);
+    sway=wave*(.61*sin(q*1.67)+.24*sin(q*2.77+1.2));size*=.80+.22*surge;
+    split=.05+.17*surge;second=.27+.34*surge;rise=.035*cos(q);shift=.07;
+   }else if(id===1){
+    const crest=sin(1.52*q+.6*sin(q*.81));
+    sway=wave*cos(q);size*=.97+.22*crest;rise=.042*sin(q*1.52+1.6);
+    split=.106*cos(q*.78);second=.18+.115*crest;shift=.17;
+   }else if(id===2){
+    size*=.93+.15*cos(q*2.1);sway=wave*(sin(q*2.4)+.45*sin(17*h-t*.76));
+    rise=.023*cos(q*1.8);split=.125*smooth((h-.18)/.76);second=.38*smooth((h-.26)/.49);shift=.1;
+   }else if(id===3){
+    sway=wave*(sin(.8*q)+.21*cos(t*.43+7.1*y));size*=.99+.1*cos(q);rise=.033*sin(q*.86);
+   }else if(id===4){
+    size*=.94+.09*sin(q*.7);sway=wave*sin(q*.6);rise=.046*sin(q*.74);
+    second=.20+.06*sin(q*.82);split=.033;shift=-.13;
+   }else if(id===5){
+    const turn=q*1.65+.36*cos(t*.6),pinch=.5+.5*sin(turn);
+    size*=.72+.50*pinch;sway=wave*cos(turn);rise=.041*sin(turn);
+    second=.44*(1-pinch);split=.06*sin(turn);shift=-.11;
+   }else{
+    sway=wave*(sin(q*1.35)+.21*cos(q*.85));size*=.9+.1*cos(q);
+    second=.68+.14*sin(q*1.35+1.1);split=.033*sin(q*.72);
+    rise=.017*cos(q*1.35);shift=.145;
+   }
+   const lateral=stem*(sway+.011*sin(q*.72+weave*2))+h*lean;
+   const scale=1+(size-1)*amount;
+   const r=round(max(0,min(height-1,row+envelope*height*rise*amount)));
+   ctx.drawImage(source,0,r,w,1,((1-scale)*.5+lateral*amount)*w,row,w*scale,1);
+   if(dual&&second>0){
+    const ry=round(max(0,min(height-1,row+envelope*height*(shift-.5*rise))));
+    echo.globalAlpha=second*amount;
+    echo.drawImage(source,0,ry,w,1,((1-scale*.85)*.5+amount*(lateral*.82+split*stem))*w,row,w*scale*.85,1);
+   }
+  }
+  if(dual){
+   echo.globalAlpha=1;
+   ctx.globalCompositeOperation='screen';ctx.drawImage(other,0,0);
+   ctx.globalCompositeOperation='source-over';
+  }
+  return true;
+ };
+}
+
 class Flow{
  constructor(video,screen){
   this.video=video;this.screen=screen;this.wrap=video.parentElement;
@@ -177,6 +246,9 @@ class Flow{
   this.reset();
   if(this.draw===undefined){
    try{this.draw=programFor(this.screen)}catch{this.draw=null}
+   if(!this.draw){
+    try{this.draw=rasterFor(this.screen)}catch{this.draw=null}
+   }
   }
   this.profile={id,phase:((ink.seed>>>0)%1009)*.006227,span:ink.spread-.58,bias:ink.bias,fill:ink.density-.48};
   this.resume();

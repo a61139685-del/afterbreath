@@ -14,7 +14,7 @@ main{position:relative;isolation:isolate}
 .flow{position:relative;width:min(100%,71vh);height:100%}
 .flow>*{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform-origin:50% 99%}
 #lens{visibility:hidden}
-.flow.render #lens{visibility:visible}
+.flow.render #lens{visibility:visible;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .flow.render #smoke{opacity:.002}
 #console{
  right:auto;width:var(--left);

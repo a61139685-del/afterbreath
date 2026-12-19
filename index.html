@@ -6,16 +6,19 @@
 <meta name="theme-color" content="#000000">
 <title>◌</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="ink.js?v=3"></script>
-<script defer src="mist.js?v=6"></script>
+<script defer src="mist.js?v=7"></script>
 <script defer src="app.js?v=6"></script>
 </head>
 <body data-mode="home">
 <main>
   <div id="theatre" aria-hidden="true">
     <div class="flow">
-      <video id="smoke" muted autoplay loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="spectre.webp?v=6" src="flow.mp4"></video>
+      <video id="smoke" muted autoplay loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="spectre.webp?v=6" >
+        <source src="flow.mp4" type="video/mp4">
+        <source src="flow.webm" type="video/webm">
+      </video>
       <canvas id="lens"></canvas>
     </div>
   </div>
