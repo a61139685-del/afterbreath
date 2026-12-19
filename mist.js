@@ -6,13 +6,13 @@ const {abs,min,max,sin,cos,exp,sqrt,PI}=Math,TAU=PI*2;
 const sat=x=>min(1,max(0,x)),smooth=x=>{x=sat(x);return x*x*(3-2*x)},sq=x=>x*x;
 const profiles=[
  // name, display swatch, midtones, high lights, lift, intensity, turn at apparition, apex time
- ['紅','撕裂','#ff5154',[1,.055,.078],[1,.74,.49],1.65,.71,.03,17.8],
- ['橙','餘燼','#ff9848',[1,.36,.046],[1,.91,.60],1.48,.56,-.57,17.2],
- ['黃','刺芒','#ffda53',[1,.78,.066],[1,1,.77],1.57,.47,.35,18.1],
- ['綠','侵蝕','#49d790',[.06,.94,.45],[.80,1,.66],1.27,.72,-.35,17.5],
- ['藍','沉溺','#48a8ff',[.045,.46,1],[.67,.94,1],1.16,.46,.76,18.2],
- ['靛','幽旋','#7464ff',[.245,.21,1],[.74,.78,1],1.35,.52,-.19,17.4],
- ['紫','糾纏','#cd7cff',[.76,.17,1],[1,.78,.96],1.43,.42,.17,17.95]
+ ['Red','Rupture','#ff5154',[1,.055,.078],[1,.74,.49],1.65,.71,.03,17.8],
+ ['Orange','Ember','#ff9848',[1,.36,.046],[1,.91,.60],1.48,.56,-.57,17.2],
+ ['Yellow','Spine','#ffda53',[1,.78,.066],[1,1,.77],1.57,.47,.35,18.1],
+ ['Green','Creep','#49d790',[.06,.94,.45],[.80,1,.66],1.27,.72,-.35,17.5],
+ ['Blue','Undertow','#48a8ff',[.045,.46,1],[.67,.94,1],1.16,.46,.76,18.2],
+ ['Indigo','Vortex','#7464ff',[.245,.21,1],[.74,.78,1],1.35,.52,-.19,17.4],
+ ['Violet','Entwine','#cd7cff',[.76,.17,1],[1,.78,.96],1.43,.42,.17,17.95]
 ];
 function rng(n){return ()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296}}
 const arr=n=>new Float32Array(n);
@@ -219,7 +219,7 @@ class Smoke{
   ctx.putImageData(image,0,0);
  }
  frame(t,reduced){
-  const dt=min(.22,t-this.time),steps=max(1,Math.ceil(dt/.047));this.lum.fill(0);
+  const dt=min(.22,t-this.time),steps=min(3,max(1,Math.ceil(dt/.048)));this.lum.fill(0);
   for(let i=1;i<=steps;i++)this.advance(t-dt*(1-i/steps),dt/steps,i===steps);
   this.paint(t,reduced);this.time=t;
  }
