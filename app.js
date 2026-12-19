@@ -4,6 +4,9 @@ const $=id=>document.getElementById(id),cam=$('camera'),view=$('view'),button=$(
 const capture=view.getContext('2d',{willReadFrequently:true}),flow=new Mist.Flow($('smoke'),$('lens'));
 let mode='home',attempt=0,stream=null,cameras=[],device='',scanner,token,previous,last,seen;
 let rearm=false,emptySince=null,calibration=[],calibrating=false,lock=null,frame,prior=0,elapsed=0;
+const live=new URLSearchParams(window.location?.search||'').get('live')==='1';
+const demos=new Uint8Array(7);
+let reading=false;
 const names={home:'開啟相機辨識',pending:'取消相機請求',scan:'關閉相機',play:'重新辨識',error:'重試相機'};
 function progress(ratio){
  $('progress').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.min(1,ratio))));
@@ -31,11 +34,11 @@ function clearCamera(){
  stream=null;cam.srcObject=null;capture.clearRect(0,0,400,240);
 }
 function home(error=false){
- cancelAnimationFrame(frame);flow.reset();clearCamera();setMode(error?'error':'home');
+ cancelAnimationFrame(frame);reading=false;flow.reset();clearCamera();setMode(error?'error':'home');
  if(lock){lock.release().catch(()=>{});lock=null}
 }
 async function start(selected=device){
- clearCamera();setMode('pending');
+ cancelAnimationFrame(frame);reading=false;flow.reset();clearCamera();setMode('pending');
  const key=attempt;
  rearm=false;
  if(!navigator.mediaDevices?.getUserMedia)return home(true);
@@ -73,20 +76,34 @@ function scan(){
  if(result.code!=='ink'){
   previous=null;progress(0);document.body.removeAttribute('data-lock');return;
  }
- if(!previous||previous.id!==result.id||now-last>360||Math.abs(previous.bias-result.bias)>.23)seen=now;
- previous=result;last=now;
+ const changed=!previous||previous.id!==result.id||now-last>360;
+ if(changed||Math.abs(previous.bias-result.bias)>.21||Math.abs(previous.size-result.size)>.16)seen=now;
+ previous=changed?result:InkFlow.blend(previous,result,.53);last=now;
  const fraction=Math.min(1,(now-seen)/1300);
- document.body.setAttribute('data-lock','');progress(fraction);
- if(fraction===1&&!calibrating)play(result.id,result,true);
+ document.body.setAttribute('data-lock','');progress(live&&!calibrating?1:fraction);
+ if(calibrating)return;
+ // Start responding on the second consistent reading. Keep the clock moving
+ // through the automatic handoff to the 30-second exhibition sequence.
+ if(!changed){
+  flow.respond(previous.id,previous,true);
+  if(!reading){reading=true;prior=0;frame=requestAnimationFrame(animate)}
+ }
+ if(!live&&fraction===1)play(previous.id,previous,true);
 }
 function animate(ms){
- if(mode!=='play')return;
+ if(mode!=='play'&&mode!=='scan')return;
  if(!document.hidden){
   if(prior&&ms-prior<1000/48){frame=requestAnimationFrame(animate);return}
-  if(prior)elapsed+=(ms-prior)/1000;
-  prior=ms;
-  if(elapsed>=30){finish();return}
-  flow.frame(elapsed);progress(1-elapsed/30);
+  const dt=prior?(ms-prior)/1000:0;prior=ms;
+  if(mode==='scan'){
+   const valid=!!previous&&!calibrating&&ms-last<380;
+   flow.tick(dt,valid?(live?1:.84):0);
+   if(!valid&&flow.level<.015){flow.reset();reading=false;prior=0;return}
+  }else{
+   elapsed+=dt;
+   if(elapsed>=30){finish();return}
+   flow.tick(dt,InkFlow.smooth((30-elapsed)/2.75));progress(1-elapsed/30);
+  }
  }else prior=0;
  frame=requestAnimationFrame(animate);
 }
@@ -96,7 +113,7 @@ function play(id,ink,automatic=false){
  if(stream)stream.getVideoTracks().forEach(track=>track.enabled=false);
  capture.clearRect(0,0,400,240);setMode('play');
  rearm=automatic;
- flow.respond(id,ink);elapsed=prior=0;wake();
+ flow.respond(id,ink,automatic&&reading);reading=false;elapsed=prior=0;wake();
  frame=requestAnimationFrame(animate);
 }
 function finish(rescan=false){
@@ -135,7 +152,7 @@ document.addEventListener('keydown',e=>{
   if(calibrating){
    if(!previous||performance.now()-last>440||last-seen<500)return;
    calibration[id]={hue:previous.hue,light:previous.light};rearm=true;setMode('scan');
-  }else play(id,{seed:Math.random()*2147483647|0,bias:0,spread:.58,density:.48});
+  }else play(id,InkFlow.example(id,demos[id]++));
  }
 });
 document.addEventListener('visibilitychange',()=>{
