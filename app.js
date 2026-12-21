@@ -6,13 +6,32 @@ let mode='home',attempt=0,stream=null,cameras=[],device='',scanner,token,previou
 let rearm=false,emptySince=null,calibration=[],calibrating=false,lock=null,frame,prior=0,elapsed=0;
 const live=new URLSearchParams(window.location?.search||'').get('live')==='1';
 const demos=new Uint8Array(7);
-let reading=false;
+let reading=false,worker=null,busy=false,generation=0,hits=0;
+const recent=[],W=640,H=384;
+view.width=W;view.height=H;
+// Never queue camera frames. Older devices skip a sample while the last
+// image is being analysed, leaving the animation thread free.
+function stopWorker(){
+ worker?.terminate();worker=null;busy=false;
+}
+function startWorker(){
+ if(typeof Worker==='undefined')return;
+ try{
+  const current=new Worker('ink.js?v=9');worker=current;
+  current.onmessage=({data})=>{
+   if(current!==worker)return;
+   busy=false;
+   if(data.generation===generation&&mode==='scan'&&!document.hidden)accept(data.result,data.time);
+  };
+  current.onerror=current.onmessageerror=()=>{if(worker===current)stopWorker()};
+ }catch{stopWorker()}
+}
 const names={home:'開啟相機辨識',pending:'取消相機請求',scan:'關閉相機',play:'重新辨識',error:'重試相機'};
 function progress(ratio){
  $('progress').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.min(1,ratio))));
 }
 function clearSample(){
- previous=null;emptySince=null;token=null;progress(0);
+ generation++;hits=0;recent.length=0;previous=null;emptySince=null;token=null;progress(0);
  document.body.removeAttribute('data-lock');
 }
 function setMode(next){
@@ -29,9 +48,9 @@ async function wake(){
  }catch{}
 }
 function clearCamera(){
- attempt++;clearInterval(scanner);
+ attempt++;clearInterval(scanner);stopWorker();
  if(stream)stream.getTracks().forEach(track=>{track.onended=null;track.stop()});
- stream=null;cam.srcObject=null;capture.clearRect(0,0,400,240);
+ stream=null;cam.srcObject=null;capture.clearRect(0,0,W,H);
 }
 function home(error=false){
  cancelAnimationFrame(frame);reading=false;flow.reset();clearCamera();setMode(error?'error':'home');
@@ -54,7 +73,7 @@ async function start(selected=device){
   view.classList.toggle('mirror',settings.facingMode!=='environment');
   await cam.play();
   if(key!==attempt)return;
-  setMode('scan');scanner=setInterval(scan,100);wake();
+  setMode('scan');startWorker();scanner=setInterval(scan,100);wake();
   try{
    const list=await navigator.mediaDevices.enumerateDevices();
    if(key===attempt)cameras=list.filter(v=>v.kind==='videoinput'&&v.deviceId).map(v=>v.deviceId);
@@ -62,24 +81,50 @@ async function start(selected=device){
  }catch{if(key===attempt)home(true)}
 }
 function scan(){
- if(mode!=='scan'||document.hidden||cam.readyState<2||!cam.videoWidth)return;
+ if(mode!=='scan'||document.hidden||busy||cam.readyState<2||!cam.videoWidth||!cam.videoHeight)return;
  const now=performance.now(),w=cam.videoWidth,h=cam.videoHeight;
  if(token===cam.currentTime)return;
  token=cam.currentTime;
- const scale=Math.min(w/400,h/240)*.78;
- capture.drawImage(cam,(w-400*scale)/2,(h-240*scale)/2,400*scale,240*scale,0,0,400,240);
- const result=inkTest.inspect(capture.getImageData(0,0,400,240),calibration);
+ const scale=Math.min(w/W,h/H)*.78;
+ capture.drawImage(cam,(w-W*scale)/2,(h-H*scale)/2,W*scale,H*scale,0,0,W,H);
+ const image=capture.getImageData(0,0,W,H);
+ if(worker){
+  busy=true;
+  try{
+   worker.postMessage({image,calibration,generation,time:now},[image.data.buffer]);
+   return;
+  }catch{stopWorker()}
+ }
+ accept(inkTest.inspect(image,calibration),now);
+}
+function accept(result,now){
  if(rearm&&!calibrating){
-  if(result.code!=='ink'){emptySince??=now;if(now-emptySince>650)rearm=false}else emptySince=null;
+  if(result.code!=='ink'){emptySince??=now;if(now-emptySince>=450)rearm=false}else emptySince=null;
   if(rearm)return;
  }
- if(result.code!=='ink'){
-  previous=null;progress(0);document.body.removeAttribute('data-lock');return;
+ if(result.code!=='ink'||(calibrating&&result.neutral)){
+  if(previous&&now-last<=350)return;
+  previous=null;hits=0;recent.length=0;progress(0);
+  document.body.removeAttribute('data-lock');return;
  }
- const changed=!previous||previous.id!==result.id||now-last>360;
- if(changed||Math.abs(previous.bias-result.bias)>.21||Math.abs(previous.size-result.size)>.16)seen=now;
- previous=changed?result:InkFlow.blend(previous,result,.53);last=now;
- const fraction=Math.min(1,(now-seen)/1300);
+ const changed=!previous||now-last>350||
+  Math.abs(previous.bias-result.bias)>.38||Math.abs(previous.level-result.level)>.44||
+  Math.abs(previous.size-result.size)>.32;
+ if(changed){seen=now;hits=0;recent.length=0}
+ // Vote over recent frames to avoid restarting when a pen lands on a
+ // colour boundary. A momentary miss cannot complete the scan by itself.
+ recent.push(result.id);
+ if(recent.length>5)recent.shift();
+ let id=result.id;
+ if(!changed){
+  const counts=new Uint8Array(7);
+  for(const c of recent)counts[c]++;
+  id=previous.id;
+  for(const c of recent)if(counts[c]>counts[id])id=c;
+ }
+ previous=InkFlow.blend(changed?null:previous,{...result,id},.50);
+ last=now;hits++;
+ const fraction=Math.min(1,(now-seen)/750,(hits-1)/4);
  document.body.setAttribute('data-lock','');progress(live&&!calibrating?1:fraction);
  if(calibrating)return;
  // Start responding on the second consistent reading. Keep the clock moving
@@ -111,7 +156,7 @@ function play(id,ink,automatic=false){
  if(mode==='pending')return;
  cancelAnimationFrame(frame);
  if(stream)stream.getVideoTracks().forEach(track=>track.enabled=false);
- capture.clearRect(0,0,400,240);setMode('play');
+ capture.clearRect(0,0,W,H);setMode('play');
  rearm=automatic;
  flow.respond(id,ink,automatic&&reading);reading=false;elapsed=prior=0;wake();
  frame=requestAnimationFrame(animate);
